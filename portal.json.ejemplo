@@ -1,0 +1,23 @@
+{
+  "id": "demo01",
+  "nombre": "Demo Lanzadera 01",
+  "simbolo": "KL2",
+  "modulo_full": "free.kl2found",
+  "red": "testnet06",
+  "chain": "2",
+  "nodo": "https://api.testnet.chainweb-community.org",
+  "stable": "free.kob",
+  "moneda_nombre": "KOB",
+  "dossier": "/opt/forja/dossiers/demo01.enc",
+  "admin_email": "admin@dnns.es",
+  "admin_hash": "(sha256 de la contraseña admin)",
+  "admin_path": "971629502014",
+  "secret": "(hex 64 auto-generado)",
+  "version": 1,
+  "smtp": {
+    "host": "mail.dnns.es", "port": 587,
+    "user": "noreply@dnns.es", "pass": "(contraseña del buzón)",
+    "from": "noreply@dnns.es", "to": "admin@dnns.es"
+  },
+  "_notas": "Lo genera Forja al 'Montar portal'. El dossier es el del proyecto (clave del deployer, cifrada). admin_hash y secret NO son legibles. La firma admin la desbloquea la contraseña de cifrado por sesión."
+}

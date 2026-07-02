@@ -1,0 +1,23 @@
+{
+  "id": "demo",
+  "nombre": "Fondo Demo",
+  "descripcion": "Proyecto tokenizado de ejemplo (plantilla Forja).",
+
+  "red": "testnet06",
+  "nodo": "https://api.testnet.chainweb-community.org",
+  "chain": "2",
+
+  "namespace": "free",
+  "modulo": "demofund",
+  "simbolo": "DEMO",
+  "decimales": 6,
+  "stable": "free.kob",
+
+  "_notas": {
+    "red": "testnet06 (juguete) o mainnet01 (produccion, dinero real).",
+    "namespace": "En testnet 'free'. En produccion NO usar 'free' (colisiones): namespace propio 'n_<hash>'.",
+    "modulo": "Nombre del contrato del fondo. El keyset admin se deriva: <namespace>.<modulo>-admin.",
+    "stable": "Modulo del token estable de la caja (hace de dinero). En testnet 'free.kob'.",
+    "simbolo": "Etiqueta del token para mensajes/portal (no afecta a la logica on-chain)."
+  }
+}

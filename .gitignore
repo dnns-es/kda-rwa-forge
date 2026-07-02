@@ -1,0 +1,29 @@
+# === Nunca versionar: secretos, claves y datos de instalación ===
+dossiers/
+proyectos/
+portales/
+*.enc
+*.key
+*.account
+*.empresa
+forja.env
+portal.json
+kyc.json
+libro.jsonl
+locales.json
+propuestas.json
+hidden_raises.json
+.deployer*.key
+.empresa.key
+
+# Artefactos y basura
+dist/
+*.tar.gz
+__pycache__/
+*.pyc
+venv/
+releases/
+current
+
+# Documentación interna (infra, IPs, cuentas) — NO pública
+ARQUITECTURA.md
