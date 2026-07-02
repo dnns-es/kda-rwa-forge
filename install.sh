@@ -31,6 +31,9 @@ rm -rf "$_vp"
 # 2) rutas: release nueva + datos compartidos (sin pisar)
 mkdir -p "$REL" "$DEST/proyectos" "$DEST/dossiers"
 
+# usuario SIN privilegios para correr los portales de fondo (lo más expuesto)
+id forja >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin forja 2>/dev/null || true
+
 # 3) copiar el código a la release
 for f in $CODE; do
   [ -f "$SRC/$f" ] || { echo "ERROR: falta el fuente $f"; exit 1; }

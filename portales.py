@@ -7,7 +7,7 @@ servicio systemd `forja-portal-<id>.service` (gunicorn 1 worker, bind 0.0.0.0:pu
 usando el código del portal en /opt/forja/current) y lo arranca. El DNS+NPM del subdominio
 lo crea el operador a mano.
 """
-import os, re, json, hashlib, secrets, subprocess
+import os, re, json, hashlib, secrets, subprocess, shutil
 
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 
@@ -72,6 +72,10 @@ def montar_portal(cfg_proyecto, opts):
 
     base = os.path.join(_portales_dir(), pid)
     os.makedirs(os.path.join(base, "datos"), exist_ok=True)
+    # Copia PRIVADA del dossier (cifrado) dentro de la carpeta del portal → el portal corre como
+    # usuario SIN privilegios ('forja') y lee su propio dossier, sin acceso a la caja compartida (root).
+    dossier_local = os.path.join(base, "dossier.enc")
+    shutil.copy(_dossier(pid), dossier_local)
 
     smtp = opts.get("smtp") or {}
     revisor_pass = "kda-review-" + secrets.token_urlsafe(6)   # acceso SOLO LECTURA para revisores externos
@@ -83,7 +87,7 @@ def montar_portal(cfg_proyecto, opts):
         "red": cfg_proyecto.get("red"), "chain": str(cfg_proyecto.get("chain") or "2"),
         "nodo": cfg_proyecto.get("nodo"), "stable": cfg_proyecto.get("stable") or "free.kob",
         "moneda_nombre": opts.get("moneda_nombre") or "KOB",
-        "dossier": _dossier(pid),
+        "dossier": dossier_local,
         "admin_path": (opts.get("admin_path") or "").strip("/"),
         "revisor_hash": hashlib.sha256(revisor_pass.encode()).hexdigest(),
         "secret": (prev is None) and secrets.token_hex(32) or _keep_secret(base),
@@ -96,11 +100,18 @@ def montar_portal(cfg_proyecto, opts):
         json.dump(portal_cfg, f, ensure_ascii=False, indent=2)
     os.chmod(cfgp, 0o600)
 
+    # El portal corre como usuario SIN privilegios 'forja', dueño de su carpeta (config + datos + dossier).
+    subprocess.run("id forja >/dev/null 2>&1 || useradd -r -s /usr/sbin/nologin forja",
+                   shell=True, check=False)
+    subprocess.run(["chown", "-R", "forja:forja", base], check=False)
+
     svc = f"forja-portal-{pid}.service"
     unit = f"""[Unit]
 Description=Forja — portal del fondo {pid}
 After=network.target
 [Service]
+User=forja
+Group=forja
 WorkingDirectory={_code_dir()}
 Environment=FORJA_PORTAL_CONFIG={cfgp}
 Environment=FORJA_PORTAL_DATA={os.path.join(base, 'datos')}
